@@ -57,6 +57,15 @@ Tags: `smoke`, `regression`, `contract`. Parallelism is configured in `build.gra
 
 Stack: Spring Boot Starter Web/Validation/Test, JUnit 5, Mockito, AssertJ, REST Assured, WireMock (standalone), JsonUnit (`json-unit-assertj`); versions live in `gradle/libs.versions.toml`.
 
+## Where human exploratory testing remains essential
+
+Golden-master tests lock amount, currency, and status. They ignore `transactionId` and the timestamps `createdAt` / `refundedAt`. A person is still needed where the oracle is not a file:
+
+- Campaign wording, timezone boundaries around midnight, and marketing exceptions the fixed clock does not model
+- Whether a ProblemDetail message is clear enough for a support agent to act on
+- Issuer and card-network behavior that a WireMock stub cannot represent
+- Operational judgment during an incident: which failure bucket to chase first, and whether the customer-visible outcome is acceptable
+
 ## SDET Engineering Scenarios (next step)
 
 | # | Scenario | Target under test | Techniques / tools | Tag |
