@@ -12,9 +12,9 @@ import java.util.regex.Pattern;
 public final class FailureClassifier {
 
     private static final Pattern SERVER_ERROR = Pattern.compile(
-            "(?i)(\\bhttp\\s+|\\bstatus(\\s+code)?\\s+|\\bwas\\s+)(500|502|503|504)\\b");
+            "(?i)(\\bhttp\\s+|\\bstatus(\\s+code)?\\s*:?\\s*|\\bwas\\s*:?\\s*)(500|502|503|504)\\b");
     private static final Pattern BAD_REQUEST = Pattern.compile(
-            "(?i)(\\bhttp\\s+400\\b|\\bstatus(\\s+code)?\\s+400\\b|\\bwas\\s+400\\b|validation failed|bad request)");
+            "(?i)(\\bhttp\\s+400\\b|\\bstatus(\\s+code)?\\s*:?\\s*400\\b|\\bwas\\s*:?\\s*400\\b|validation failed|bad request)");
 
     private FailureClassifier() {}
 
