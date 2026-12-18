@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: payment-sdet-resilience-lab
+
+fraud-check:
+  base-url: http://localhost:9099
+  connect-timeout: 500ms
+  read-timeout: 1s
+
+promotions:
+  cashback:
+    enabled: true
+    weekday-rate: "0.02"
+    weekend-rate: "0.05"
+    max-cashback: "50.00"
