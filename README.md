@@ -1,5 +1,7 @@
 # Payment SDET Resilience Lab
 
+[![CI](https://github.com/cristianopcortez/payment-sdet-resilience-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianopcortez/payment-sdet-resilience-lab/actions/workflows/ci.yml)
+
 A lightweight **Payment Authorization & Settlement** REST API (Java 21, Spring Boot 3, Gradle Kotlin DSL) built as a laboratory for **resilient, production-grade test automation**: idempotency, network faults, flaky/volatile features, contract checks and parallel execution.
 
 ## Gitflow Branching Strategy
