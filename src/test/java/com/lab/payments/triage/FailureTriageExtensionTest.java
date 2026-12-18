@@ -40,6 +40,8 @@ class FailureTriageExtensionTest {
                 .isEqualTo(FailureCategory.ENVIRONMENT_INFRA_TIMEOUT);
         assertThat(FailureClassifier.classify(new AssertionError("expected 201 but was 503 Service Unavailable")))
                 .isEqualTo(FailureCategory.ENVIRONMENT_INFRA_TIMEOUT);
+        assertThat(FailureClassifier.classify(new AssertionError("expected: 201\n but was: 503")))
+                .isEqualTo(FailureCategory.ENVIRONMENT_INFRA_TIMEOUT);
         assertThat(FailureClassifier.classify(new IllegalStateException("Fraud check unavailable, payment not processed")))
                 .isEqualTo(FailureCategory.ENVIRONMENT_INFRA_TIMEOUT);
     }
