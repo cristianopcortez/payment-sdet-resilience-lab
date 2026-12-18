@@ -1,6 +1,7 @@
 package com.lab.payments.gateway;
 
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import java.net.http.HttpClient;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -11,9 +12,14 @@ public class HttpFraudCheckClient implements FraudCheckClient {
     private final RestClient restClient;
 
     public HttpFraudCheckClient(FraudCheckProperties props) {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout((int) props.connectTimeout().toMillis());
-        factory.setReadTimeout((int) props.readTimeout().toMillis());
+        // HttpURLConnection consumes the whole read timeout on a successful keep-alive response.
+        // The JDK client applies the timeout as a deadline and returns as soon as the body arrives.
+        HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(props.connectTimeout())
+                .build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
+        factory.setReadTimeout(props.readTimeout());
         this.restClient = RestClient.builder().baseUrl(props.baseUrl()).requestFactory(factory).build();
     }
 

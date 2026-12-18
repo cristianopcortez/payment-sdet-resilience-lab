@@ -1,5 +1,7 @@
 package com.lab.payments.triage;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.TestExecutionExceptionHandler;
 import org.junit.jupiter.api.extension.TestWatcher;
@@ -11,9 +13,7 @@ import org.junit.jupiter.api.extension.TestWatcher;
  */
 public class FailureTriageExtension implements TestWatcher, TestExecutionExceptionHandler {
 
-    static final ExtensionContext.Namespace NAMESPACE =
-            ExtensionContext.Namespace.create(FailureTriageExtension.class);
-    private static final String TRIAGED = "triaged";
+    private static final Set<String> TRIAGED = ConcurrentHashMap.newKeySet();
 
     @Override
     public void handleTestExecutionException(ExtensionContext context, Throwable throwable) throws Throwable {
@@ -27,11 +27,9 @@ public class FailureTriageExtension implements TestWatcher, TestExecutionExcepti
     }
 
     private void triage(ExtensionContext context, Throwable failure) {
-        ExtensionContext.Store store = context.getStore(NAMESPACE);
-        if (store.get(TRIAGED, Boolean.class) != null) {
+        if (!TRIAGED.add(context.getUniqueId())) {
             return;
         }
-        store.put(TRIAGED, Boolean.TRUE);
 
         FailureCategory category = FailureClassifier.classify(failure);
         String summary = "FAILURE_TRIAGE category=%s test=\"%s\" id=\"%s\" exception=%s message=\"%s\""
