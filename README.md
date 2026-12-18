@@ -57,6 +57,10 @@ Tags: `smoke`, `regression`, `contract`. Parallelism is configured in `build.gra
 
 Stack: Spring Boot Starter Web/Validation/Test, JUnit 5, Mockito, AssertJ, REST Assured, WireMock (standalone), JsonUnit (`json-unit-assertj`); versions live in `gradle/libs.versions.toml`.
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs `./gradlew check` on pushes and pull requests to `main` and `develop`. The job uses Temurin 21. JUnit HTML reports (`build/reports/tests`) and XML results (`build/test-results`) are uploaded as a workflow artifact.
+
 ## Where human exploratory testing remains essential
 
 Golden-master tests lock amount, currency, and status. They ignore `transactionId` and the timestamps `createdAt` / `refundedAt`. A person is still needed where the oracle is not a file:
