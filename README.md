@@ -66,13 +66,19 @@ Golden-master tests lock amount, currency, and status. They ignore `transactionI
 - Issuer and card-network behavior that a WireMock stub cannot represent
 - Operational judgment during an incident: which failure bucket to chase first, and whether the customer-visible outcome is acceptable
 
-## SDET Engineering Scenarios (next step)
+## SDET Engineering Scenarios
 
-| # | Scenario | Target under test | Techniques / tools | Tag |
-|---|---|---|---|---|
-| 1 | Idempotent authorization under concurrency (same key from N threads -> exactly one `201`, rest `409`) | `POST /payments/authorize`, `InMemoryPaymentRepository` | REST Assured, `ExecutorService`, AssertJ | `regression` |
-| 2 | Fraud service timeout / 5xx resilience (`503`, no payment persisted) | `FraudCheckClient` | WireMock fixed delay, fault and 5xx stubs | `regression` |
-| 3 | Refund state machine (`200` first, `422` second, `404` unknown) | `POST /payments/{id}/refund` | REST Assured, AssertJ | `smoke` |
-| 4 | API contract verification of response payloads | all payment endpoints | JsonUnit (`json-unit-assertj`) with placeholders/ignored fields | `contract` |
-| 5 | Volatile feature isolation (weekday vs. weekend cashback, campaign off) | `POST /promotions/cashback` | Fixed `Clock`, config overrides, Mockito | `regression` |
-| 6 | Parallel-safe, tag-driven suite (isolated data, random WireMock ports, tag filtering in CI) | whole suite | JUnit 5 parallel execution, `-PincludeTags` | `smoke` / `contract` |
+| # | Scenario | Branch | Package | What it proves | Tag |
+|---|---|---|---|---|---|
+| 1 | Failure triage | `feature/scenario-1-failure-triage` | `triage` | Classify failures. Fraud timeout and 5xx return 503 and persist nothing | `regression` |
+| 2 | API client abstraction | `feature/scenario-2-api-client-abstraction` | `client` | Endpoint objects. Tests do not hardcode paths or raw JSON | `regression` |
+| 3 | Framework optimization | `feature/scenario-3-framework-optimization` | `support` | Request builder, one shared Spring Boot + WireMock context, atomic idempotency under concurrency | `smoke`, `regression` |
+| 4 | Smoke performance | `feature/scenario-4-smoke-performance` | `performance` | 500ms budget after warm-up. `./gradlew test -PincludeTags=smoke` | `smoke` |
+| 5 | Approval testing | `feature/scenario-5-approval-testing` | `approval` | JsonUnit golden masters ignoring `transactionId` and timestamps | `contract` |
+| 6 | Volatile module ROI | `feature/scenario-6-volatile-module-roi` | `roi` | Fixed `Clock` and the campaign flag instead of an end-to-end flow | `regression` |
+
+## Why cashback is tested in-process
+
+`POST /api/v1/promotions/cashback` changes with the day of the week and with `promotions.cashback.enabled`. Driving that through a full API stack would tie the result to the CI calendar and would spend seconds booting Spring and WireMock for a rule that is a few lines of arithmetic.
+
+`CashbackRoiTest` builds `CashbackService` with `Clock.fixed` (Friday versus Saturday) and a `CashbackProperties` flag. The disabled campaign is asserted as HTTP 503 on a standalone `MockMvc`, still without a server. The suite stays parallel-safe and free of sleeps. The cost of an end-to-end campaign test is not paid back by extra confidence, which is the ROI of keeping this module small and in-process.
