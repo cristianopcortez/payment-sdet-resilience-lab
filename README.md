@@ -4,6 +4,25 @@
 
 A lightweight **Payment Authorization & Settlement** REST API (Java 21, Spring Boot 3, Gradle Kotlin DSL) built as a laboratory for **resilient, production-grade test automation**: idempotency, network faults, flaky/volatile features, contract checks and parallel execution.
 
+This laboratory is described in a [LinkedIn post by Cristiano Cortez](https://www.linkedin.com/posts/cristianocortez_java-springboot-sdet-activity-7540732880507789312-uw8C). The English translation of that post is below.
+
+## From the LinkedIn post
+
+Automated tests that break on every contract change, or that take minutes to run, do not protect the deploy. They only slow the pipeline down.
+
+To solve in practice the six most common quality-engineering (SDET) bottlenecks in financial microservices, this open-source laboratory was built in Java 21 + Spring Boot 3 + Gradle (Kotlin DSL), simulating a Payment Authorization and Settlement API:
+
+1. **Automatic failure triage:** a custom JUnit 5 extension (`FailureTriageExtension`) classifies errors as a business-rule failure, a contract break, a timeout/infrastructure fault (WireMock 5xx), or invalid test data.
+2. **Contract maintainability:** an API Client / Endpoint Objects pattern over REST Assured isolates routes and payloads from the test cases.
+3. **Suite performance and concurrency:** a shared Spring + WireMock context, thread-safe Test Data Builders, and a 12-thread test that validates idempotency (`201` vs `409`).
+4. **Latency guard on smoke tests:** `SmokeSlaExtension` requires each smoke call to finish in under 500 ms after warm-up. That check also revealed a real bottleneck in `HttpURLConnection` and motivated the migration to the JDK `HttpClient`.
+5. **Shielding of dynamic payloads:** Approval / Golden Master tests with JsonUnit ignore variable fields (IDs and timestamps).
+6. **ROI on volatile rules:** fast in-process tests use an injectable `Clock` and feature flags for unstable promotional rules, without depending on heavy end-to-end flows.
+
+The whole project was versioned with strict Gitflow (isolated feature branches, `--no-ff` merges, and release `v1.0.0`), with automatic validation and JUnit reports on GitHub Actions.
+
+How do you structure failure triage and smoke-test SLA control in your Java services?
+
 ## Gitflow Branching Strategy
 
 | Branch | Purpose | Created from | Merges into |
