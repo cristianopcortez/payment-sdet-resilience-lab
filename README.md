@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/cristianopcortez/payment-sdet-resilience-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianopcortez/payment-sdet-resilience-lab/actions/workflows/ci.yml)
 
+Versão em português, com explicações para quem vem de Appium e Selenium: [README.pt.md](README.pt.md). Roteiro de estudo: [ROTEIRO.pt.md](ROTEIRO.pt.md).
+
 A lightweight **Payment Authorization & Settlement** REST API (Java 21, Spring Boot 3, Gradle Kotlin DSL) built as a laboratory for **resilient, production-grade test automation**: idempotency, network faults, flaky/volatile features, contract checks and parallel execution.
 
 This laboratory is described in a [LinkedIn post by Cristiano Cortez](https://www.linkedin.com/posts/cristianocortez_java-springboot-sdet-activity-7540732880507789312-uw8C). The English translation of that post is below.
